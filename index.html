@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="CardioWave DSP: a zero-dependency 12-lead ECG synthesis, QRS detection, HRV and WFDB export workbench for education and research.">
+<meta name="description" content="CardioWave DSP: a zero-dependency 12-lead ECG synthesis, QRS detection, HRV workbench with WFDB-inspired educational text/CSV exports.">
 <meta name="color-scheme" content="dark light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Cpolyline points='4,16 10,16 13,7 17,25 20,13 22,16 28,16' fill='none' stroke='%234dd0c1' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -37,7 +37,7 @@
   <button type="button" role="tab" id="tab-signal" aria-controls="panel-signal" aria-selected="false" tabindex="-1" class="tab">Signal &amp; leads</button>
   <button type="button" role="tab" id="tab-hrv" aria-controls="panel-hrv" aria-selected="false" tabindex="-1" class="tab">HRV analysis</button>
   <button type="button" role="tab" id="tab-eval" aria-controls="panel-eval" aria-selected="false" tabindex="-1" class="tab">Evaluation</button>
-  <button type="button" role="tab" id="tab-export" aria-controls="panel-export" aria-selected="false" tabindex="-1" class="tab">WFDB export</button>
+  <button type="button" role="tab" id="tab-export" aria-controls="panel-export" aria-selected="false" tabindex="-1" class="tab">WFDB-inspired export</button>
   <button type="button" role="tab" id="tab-docs" aria-controls="panel-docs" aria-selected="false" tabindex="-1" class="tab">Docs</button>
 </nav>
 
@@ -291,9 +291,10 @@
 
 <!-- ============================= EXPORT ============================= -->
 <section id="panel-export" role="tabpanel" aria-labelledby="tab-export" class="panel" hidden>
-  <h2 class="panel-title">WFDB export</h2>
+  <h2 class="panel-title">WFDB-inspired educational text/CSV</h2>
   <div class="card">
     <div class="card-head"><h3>Record preview</h3><span id="export-state" class="pill">no record</span></div>
+    <p class="caption">Custom educational text/CSV only. These files are not native WFDB-compatible headers, binary signals or binary annotations.</p>
     <div class="export-grid">
       <div><label for="export-name">Record name</label><input type="text" id="export-name" value="cardiowave-synthetic" spellcheck="false" autocomplete="off"></div>
       <div><label for="export-leads">Leads</label><select id="export-leads"><option value="12">All 12</option><option value="3">First 3</option><option value="1">Lead II only</option></select></div>
@@ -306,7 +307,7 @@
       <button type="button" id="download-signals" class="btn" disabled>Download .csv</button>
       <button type="button" id="download-ann" class="btn" disabled>Download .qrs</button>
     </div>
-    <pre id="export-preview" class="code-preview" aria-label="WFDB header preview" tabindex="0">Build files to see the header preview.</pre>
+    <pre id="export-preview" class="code-preview" aria-label="WFDB-inspired educational header preview" tabindex="0">Build files to see the header preview.</pre>
   </div>
 
   <div class="card">
@@ -365,7 +366,7 @@
     <div class="card"><h3>Run and test</h3>
       <p>Open <code>index.html</code> directly in any modern browser. No build step, server, package install or network access is required. The three source modules are UMD wrappers, so they load as plain scripts in the browser and as CommonJS modules under Node.</p>
       <pre class="code-preview" tabindex="0">npm test
-node --test test/*.test.js</pre>
+node --test test/*.test.js test/*.test.mjs</pre>
       <p>The suite covers filter design, SOS stability, zero-phase symmetry, generator determinism, ground-truth scoring, HRV invariants, spline and PSD maths, DOM structure, accessibility wiring and mobile layout constraints.</p>
     </div>
     <div class="card"><h3>Keyboard and accessibility</h3>

@@ -61,10 +61,7 @@
     return isFinite(n) ? n : fallback;
   }
 
-  /* Build the WFDB header text for the current record. The WFDB spec
-     requires one signal-specification line per signal: file name, format
-     with gain and units, then ADC resolution, ADC gain, baseline, zero,
-     initial value and checksum, and finally the signal description. */
+  /* Custom educational text, not a native WFDB header. */
   function wfdbHeader(recordName, leadNames, nSamples, fs, gain) {
     var lines = [];
     lines.push(recordName + ' ' + leadNames.length + ' ' + fs + ' ' + nSamples);
@@ -76,7 +73,7 @@
     return lines.join('\n') + '\n';
   }
 
-  /* Build the WFDB signal table as CSV. */
+  /* Custom integer-scaled CSV, not native WFDB binary samples. */
   function wfdbSignals(signals, leadNames, fs, gain) {
     var n = signals[0].length;
     var out = ['time_s,' + leadNames.join(',')];
@@ -88,7 +85,7 @@
     return out.join('\n') + '\n';
   }
 
-  /* Build a WFDB style annotation list. Type N marks a normal beat. */
+  /* Custom CSV annotations, not native WFDB binary annotations. */
   function wfdbAnnotations(peaks, fs) {
     var lines = ['# sample,time_s,type'];
     for (var i = 0; i < peaks.length; i++) {
@@ -1026,7 +1023,7 @@
       var detected = ev ? ev.ensemble.peaks : [];
       var truth = state.record.rPeaks;
       var anns = annMode === 'truth' ? truth : annMode === 'both' ? detected.concat(truth.map(function (x) { return x; })) : detected;
-      /* WFDB annotation streams must be non-decreasing in time. The
+      /* The educational annotation list must be non-decreasing in time. The
          'both' mode concatenates two independently sorted lists, which
          restarts the sample column mid-file; merge-sort and drop exact
          duplicates where detection and truth agree on a sample. */
@@ -1042,7 +1039,7 @@
       text(byId('export-preview'), state.exportFiles.header + '\n# signals CSV rows: ' + signals[0].length + '\n# annotations: ' + anns.length);
       text(byId('export-state'), names.length + ' leads | ' + signals[0].length + ' samples');
       ['download-header', 'download-signals', 'download-ann'].forEach(function (id) { var el = byId(id); if (el) el.disabled = false; });
-      setStatus('WFDB text files built locally for ' + recordName + '. Use the download buttons to save them.', 'info');
+      setStatus('WFDB-inspired educational text/CSV files built locally for ' + recordName + '. Use the download buttons to save them.', 'info');
     }
 
     function saveText(content, filename) {

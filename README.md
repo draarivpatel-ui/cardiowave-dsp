@@ -1,6 +1,6 @@
 # CardioWave DSP
 
-A self-contained, zero-dependency engineering workbench for synthetic 12-lead ECG signals, Pan-Tompkins QRS detection, heart-rate variability analysis, deterministic rhythm classification, artefact metering, clinical-style exports and PhysioNet WFDB text export.
+A self-contained, zero-dependency engineering workbench for synthetic 12-lead ECG signals, Pan-Tompkins QRS detection, heart-rate variability analysis, deterministic rhythm classification, artefact metering, clinical-style exports and WFDB-inspired educational text/CSV exports.
 
 > **Education and research only.** This project generates synthetic signals and is not a medical device. It must not be used for diagnosis, treatment, monitoring, triage, or any clinical decision. No real patient data is used or stored.
 
@@ -13,10 +13,10 @@ Open `index.html` in any modern browser. There is no build step, no package inst
 ```sh
 npm test
 # or
-node --test test/*.test.js
+node --test test/*.test.js test/*.test.mjs
 ```
 
-Node 18 or newer is required for `node --test`. The browser needs no specific Node version. The suite is verified at 346 passing tests, 0 failures, and `npm run audit` runs a headless Chromium audit at 1440x900 and 390x844 that reports zero console errors, zero uncaught page errors, zero external network requests and zero horizontal overflow.
+Node 18 or newer is required for `node --test`. The browser needs no specific Node version. The default suite, including the static accessibility and print integrity regression, is verified on MSI at 347 passing tests, 0 failures, and `npm run audit` runs a headless Chromium audit at 1440x900 and 390x844 that reports zero console errors, zero uncaught page errors, zero external network requests and zero horizontal overflow.
 
 ## What is inside
 
@@ -24,7 +24,7 @@ Node 18 or newer is required for `node --test`. The browser needs no specific No
 | --- | --- |
 | `index.html` | Responsive workbench with six tabs, WAI-ARIA tab pattern, live outputs, Canvas plots and tables |
 | `style.css` | Dark and light themes, mobile rules down to 375px, focus rings, reduced-motion support |
-| `app.js` | Browser wiring, plot renderers, presets, benchmark harness, WFDB text builders, keyboard handlers |
+| `app.js` | Browser wiring, plot renderers, presets, benchmark harness, WFDB-inspired educational text/CSV builders, keyboard handlers |
 | `src/cardio.js` | McSharry dynamical ECG model, 12-lead projection, seeded RR series, additive artefacts |
 | `src/filters.js` | Butterworth prototype design, SOS pairing, causal and zero-phase filtering, magnitude response |
 | `src/analysis.js` | QRS detection, multi-lead voting, detection scoring, HRV metrics, spline interpolation, Welch PSD |
@@ -55,7 +55,7 @@ Node 18 or newer is required for `node --test`. The browser needs no specific No
 - **Signal & leads.** Twelve-lead small multiples, Butterworth magnitude response curves, and the three Pan-Tompkins stages.
 - **HRV analysis.** Metric table, R-R tachogram, Poincare scatter and shaded Welch spectrum.
 - **Evaluation.** Side-by-side baseline and ensemble scores, a nine-case deterministic benchmark suite, the ten-strip rhythm classifier benchmark with per-class sensitivity, specificity and F1, measured filter verification, a vote-count sweep, and a written list of known failure modes and limitations.
-- **WFDB export.** Locally generated `.hea`, `.csv` and `.qrs` text with a preview and download buttons, plus the clinical bundle: filtered-trace CSV, fingerprinted JSON report and printable pink-grid SVG strip.
+- **WFDB-inspired educational text/CSV.** Locally generated custom `.hea`, `.csv` and `.qrs` text with a preview and download buttons, not native WFDB-compatible files, plus the clinical bundle: filtered-trace CSV, fingerprinted JSON report and printable pink-grid SVG strip.
 - **Docs.** Module map, pipeline, test commands, keyboard reference, disclaimer and licence.
 
 ## Quantitative evaluation
@@ -66,7 +66,7 @@ The benchmark suite runs nine deterministic cases across seeds, heart rates from
 
 The filter verification table measures the actual SOS magnitude response in decibels at six probe frequencies and marks each probe PASS or FAIL against an expected bound.
 
-The rhythm classifier benchmark synthesizes ten annotated strips, two seeds for each of the six classes (normal sinus rhythm, bradycardia, tachycardia, irregularly irregular, premature ectopic beats and artefact-heavy), runs the real Pan-Tompkins detector on each, and scores the combined prediction one-versus-rest. Verified results on the shipped set: 10 of 10 strips correct for 100.0 percent accuracy, per-class sensitivity, specificity and F1 of 1.000, a mean absolute beat-rate error of 7.7 bpm, and a mean detection F1 of 0.93 against placed R peaks (the mains-hum and bradycardia strips are the hardest for the detector, which the table shows honestly).
+The rhythm classifier benchmark synthesizes ten annotated strips across six classes: normal sinus rhythm 2, bradycardia 1, tachycardia 1, irregularly irregular 2, premature ectopic beats 2 and artefact-heavy 2 (one mains-hum strip and one baseline-wander strip). It runs the real Pan-Tompkins detector on each, and scores the combined prediction one-versus-rest. Verified results on the shipped set: 10 of 10 strips correct for 100.0 percent accuracy, per-class sensitivity, specificity and F1 of 1.000, a mean absolute beat-rate error of 7.7 bpm, and a mean detection F1 of 0.93 against placed R peaks (the mains-hum and bradycardia strips are the hardest for the detector, which the table shows honestly).
 
 ## Clinical exports, print and URL state
 
@@ -82,9 +82,9 @@ Every run writes the full generator configuration into the URL hash, so a shared
 - `:focus-visible` outlines, a skip link, `aria-live` status messages, `prefers-reduced-motion`, and dark and light `prefers-color-scheme` support are included.
 - At 375px the layout collapses to a single column, the header meta chips hide, tabs scroll horizontally, and `overflow-x: hidden` plus `max-width: 100%` keep every element inside the viewport.
 
-## WFDB export format
+## WFDB-inspired educational text/CSV
 
-The `.hea` first line is `record numberOfLeads samplingRate numberOfSamples`, followed by a CSV signal line with gain, ADC resolution and lead names. The CSV holds a time column plus one integer column per lead. The `.qrs` annotation list holds sample index, time in seconds and type `N`. These are WFDB compatible text files for education and research, not clinical records.
+The custom `.hea` text starts with `record numberOfLeads samplingRate numberOfSamples`, followed by one descriptive line per lead. The CSV holds a time column plus one integer-scaled column per lead. The `.qrs` text is a CSV annotation list holding sample index, time in seconds and type `N`. These deterministic educational files are not native WFDB-compatible files: the signals and annotations are text rather than WFDB binary encodings, and the descriptive header is not a native WFDB header. File extensions do not imply interoperability with WFDB readers. No independent WFDB reader round trip is claimed, and the exports are not clinical records.
 
 ## Determinism and limits
 

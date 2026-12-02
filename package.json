@@ -2,10 +2,10 @@
   "name": "cardiowave-dsp",
   "version": "1.0.0",
   "private": true,
-  "description": "Zero-dependency 12-lead ECG, Pan-Tompkins QRS, HRV and WFDB DSP workbench",
+  "description": "Zero-dependency 12-lead ECG, Pan-Tompkins QRS, HRV and WFDB-inspired educational text/CSV workbench",
   "type": "commonjs",
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/*.test.js test/*.test.mjs",
     "start": "node scripts/serve.mjs",
     "demo:synth": "node scripts/record-demo.mjs synth",
     "demo:capture": "node scripts/record-demo.mjs capture",
