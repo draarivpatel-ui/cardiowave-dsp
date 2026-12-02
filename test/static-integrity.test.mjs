@@ -64,6 +64,9 @@ test('verification documentation separates Node DOM tests from real-browser evid
   assert.match(readme, /npm install --no-save --no-audit --no-fund playwright@1\.65\.1/);
   assert.match(readme, /optional maintainer workstation tools, not clean-clone reproduction requirements/);
   assert.match(readme, /untracked local `scripts\/omnivoice_say\.py` helper/);
+  assert.match(readme, /Node 18\.1 or newer is required for `node --test`/);
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.engines.node, '>=18.1');
   const audit = read('scripts/browser-audit.mjs');
   assert.match(audit, /npm install --no-save --no-audit --no-fund playwright@1\.65\.1/);
   assert.doesNotMatch(audit, /omniroute|npm\s+root|createRequire/);

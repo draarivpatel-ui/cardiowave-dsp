@@ -16,7 +16,7 @@ npm test
 node --test test/*.test.js test/*.test.mjs
 ```
 
-Node 18 or newer is required for `node --test`. The browser needs no specific Node version. The default suite, including the static accessibility and print integrity regressions, is verified on MSI at 349 passing tests, 0 failures with Node v26.13.1 and npm 11.20.0. These are Node tests; UI coverage uses the dependency-free DOM and Canvas doubles in `test/helpers.js`, not a real browser.
+Node 18.1 or newer is required for `node --test`. The browser needs no specific Node version. The default suite, including the static accessibility and print integrity regressions, is verified on MSI at 349 passing tests, 0 failures with Node v26.13.1 and npm 11.20.0. These are Node tests; UI coverage uses the dependency-free DOM and Canvas doubles in `test/helpers.js`, not a real browser.
 
 ## Optional real-browser audit
 
