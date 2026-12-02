@@ -1,7 +1,7 @@
 'use strict';
 /* Second engine suite: formula-level HRV verification, Welch/FFT edge cases,
    Pan-Tompkins and ensemble behaviour, filter validation, generator
-   determinism, WFDB structure and regression tests for fixed defects. */
+   determinism, custom educational export structure and regression tests for fixed defects. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Filters = require('../src/filters.js');
@@ -549,10 +549,10 @@ test('buildRRSeries is deterministic and beats-per-minute consistent', () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* WFDB export                                                          */
+/* Educational text export                                              */
 /* ------------------------------------------------------------------ */
 
-test('wfdb header has one spec line per signal and the right field count', () => {
+test('custom header has one spec line per signal and the right field count', () => {
   var h = App.wfdbHeader('rec', ['I', 'II', 'V1'], 2500, 250, 200);
   var lines = h.trim().split('\n');
   assert.equal(lines[0], 'rec 3 250 2500');
@@ -567,7 +567,7 @@ test('wfdb header has one spec line per signal and the right field count', () =>
   }
 });
 
-test('wfdb signal CSV has a time column and one column per lead', () => {
+test('custom signal CSV has a time column and one column per lead', () => {
   var sig = [new Float64Array([1, 2, 3]), new Float64Array([4, 5, 6])];
   var csv = App.wfdbSignals(sig, ['I', 'II'], 250, 200);
   var rows = csv.trim().split('\n');
@@ -577,7 +577,7 @@ test('wfdb signal CSV has a time column and one column per lead', () => {
   assert.equal(rows[1].split(',')[1], '200');
 });
 
-test('wfdb annotation rows carry sample index, seconds and beat type', () => {
+test('custom annotation rows carry sample index, seconds and beat type', () => {
   var a = App.wfdbAnnotations([250, 500], 250);
   var lines = a.trim().split('\n');
   assert.equal(lines[0], '# sample,time_s,type');

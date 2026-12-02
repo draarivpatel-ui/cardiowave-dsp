@@ -434,13 +434,13 @@ test('filterVerification measures the three conditioning filters', () => {
   assert.ok(rows.filter(r => r.pass).length >= 5, 'most filter checks pass');
 });
 
-test('WFDB text builders are well formed and reproducible', () => {
+test('educational text export builders are well formed and reproducible', () => {
   const signals = [new Float64Array([0, 1, -0.5]), new Float64Array([0.2, 0.4, 0.6])];
   const header = App.wfdbHeader('rec', ['I', 'II'], 3, 250, 200);
   assert.ok(header.startsWith('rec 2 250 3\n'));
   assert.ok(header.includes('rec.csv 16x200(0)/mV'));
-  // WFDB wants one signal-specification line per signal, each ending with
-  // that signal's description.
+  // The custom educational header keeps one descriptive line per signal,
+  // each ending with that signal's label.
   assert.ok(header.includes(' 0 0 0 0 0 I\n'), 'missing I spec line');
   assert.ok(header.includes(' 0 0 0 0 0 II\n'), 'missing II spec line');
   assert.equal(header.trim().split('\n').length, 5, 'record line + 2 spec lines + 2 comments');

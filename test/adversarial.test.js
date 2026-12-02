@@ -116,8 +116,8 @@ test('quadraticSpline rejects empty and non-finite knots', () => {
 
 /* Finding 2: the 'both' annotation mode concatenated detected and truth
    peak lists, producing a sample column that decreases mid-file plus
-   duplicated rows where the two lists agree. WFDB annotation streams must
-   be non-decreasing in time. */
+   duplicated rows where the two lists agree. The custom educational
+   annotation stream should stay non-decreasing in time. */
 test('both-mode annotation export stays non-decreasing with no duplicate samples', () => {
   const { doc, state } = freshApp();
   doc.getElementById('run').click();
@@ -136,7 +136,7 @@ test('both-mode annotation export stays non-decreasing with no duplicate samples
 });
 
 /* Finding 8: unclamped export-leads crashed on an empty signal list and
-   a raw export-gain wrote nonsense into the WFDB header. */
+   a raw export-gain wrote nonsense into the custom educational header. */
 test('export clamps lead count and ADC gain into valid ranges', () => {
   const { doc, state } = freshApp();
   doc.getElementById('run').click();

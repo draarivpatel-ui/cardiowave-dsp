@@ -39,3 +39,20 @@ test('static accessibility and print integrity', () => {
   assert.match(printCss, /overflow:\s*visible !important/, 'print makes clipped overflow visible');
 
 });
+
+test('educational text export is not presented as native WFDB interoperability', () => {
+  const readme = read('README.md');
+  const html = read('index.html');
+  assert.match(readme, /not native WFDB-compatible files/);
+  assert.match(readme, /not a native WFDB header/);
+  assert.match(html, /not native WFDB-compatible headers, binary signals or binary annotations/);
+  assert.match(html, /WFDB-inspired educational text\/CSV/);
+
+  const userFacing = [readme, html, read('package.json')].join('\n');
+  assert.ok(!userFacing.includes('PhysioNet WFDB text export'));
+  const withoutNegations = userFacing.replace(/not\s+native\s+WFDB-compatible/gi, '');
+  assert.doesNotMatch(
+    withoutNegations,
+    /native\s+WFDB-compatible|WFDB[-\s]compatible|compatible\s+(?:with|to)\s+(?:the\s+)?WFDB|interoperable\s+with\s+WFDB/i
+  );
+});

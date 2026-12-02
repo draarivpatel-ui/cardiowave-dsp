@@ -22,7 +22,7 @@ In scope:
 
 - A cross-site scripting or HTML injection path through signal parameters, rhythm output, annotations, URL state, imported text or report output.
 - A share-link decoder or serialization flaw that bypasses validation, corrupts another analysis state, or executes attacker-controlled code.
-- A report, CSV, WFDB or SVG export flaw that makes generated output execute a formula or script when opened.
+- A report, CSV, WFDB-inspired educational text or SVG export flaw that makes generated output execute a formula or script when opened.
 - A browser storage or offline-serving flaw that leaks sensitive user input or serves attacker-controlled application code across an update.
 - A medical-safety boundary flaw that causes synthetic output to be presented as a diagnosis or as real patient data.
 
