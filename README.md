@@ -4,7 +4,7 @@ A self-contained, zero-dependency engineering workbench for synthetic 12-lead EC
 
 > **Education and research only.** This project generates synthetic signals and is not a medical device. It must not be used for diagnosis, treatment, monitoring, triage, or any clinical decision. No real patient data is used or stored.
 
-**Live demo:** [https://aariv.me/cardiowave-dsp/](https://aariv.me/cardiowave-dsp/)
+**Live demo:** [https://aariv.xyz/cardiowave-dsp/](https://aariv.xyz/cardiowave-dsp/)
 
 ## Quick start
 
