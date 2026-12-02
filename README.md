@@ -16,7 +16,23 @@ npm test
 node --test test/*.test.js test/*.test.mjs
 ```
 
-Node 18 or newer is required for `node --test`. The browser needs no specific Node version. The default suite, including the static accessibility and print integrity regression, is verified on MSI at 348 passing tests, 0 failures, and `npm run audit` runs a headless Chromium audit at 1440x900 and 390x844 that reports zero console errors, zero uncaught page errors, zero external network requests and zero horizontal overflow.
+Node 18 or newer is required for `node --test`. The browser needs no specific Node version. The default suite, including the static accessibility and print integrity regressions, is verified on MSI at 349 passing tests, 0 failures with Node v26.13.1 and npm 11.20.0. These are Node tests; UI coverage uses the dependency-free DOM and Canvas doubles in `test/helpers.js`, not a real browser.
+
+## Optional real-browser audit
+
+`npm run audit` is separate real-browser evidence and is not part of `npm test`. It runs a headless Chromium audit at 1440x900 and 390x844 and reports console errors, uncaught page errors, external network requests and horizontal overflow. The app itself has zero runtime dependencies, but the audit requires Playwright and a Chromium executable, intentionally not vendored in this zero-dependency project. In a clean clone install them without changing `package.json`:
+
+```sh
+npm install --no-save --no-audit --no-fund playwright@1.65.1
+npx playwright install chromium-headless-shell
+npm run audit
+```
+
+The audit first tries an installed Chrome channel and falls back to the bundled Chromium headless shell. On Linux, Chromium also needs its system shared libraries. With sudo, `npx playwright install-deps chromium` installs them. On the unprivileged Ubuntu 24.04 WSL image used for MSI verification, the no-sudo bootstrap downloads `libnspr4`, `libnss3` and `libasound2t64` with `apt-get download`, extracts them with `dpkg-deb` into a local root, and prepends that root's `usr/lib/x86_64-linux-gnu` to `LD_LIBRARY_PATH`.
+
+## Maintainer demo tooling
+
+The `demo:*` scripts are optional maintainer workstation tools, not clean-clone reproduction requirements and not part of `npm test` or the browser audit. `demo:synth` requires the untracked local `scripts/omnivoice_say.py` helper, a local OmniVoice voice setup, ffmpeg and macOS audio inspection tools. `demo:capture` additionally expects the sibling station honesty harness and a Chrome executable. Those machine-specific prerequisites are documented here so the zero-runtime-dependency browser app is not confused with the video-production pipeline.
 
 ## What is inside
 

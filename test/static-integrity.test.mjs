@@ -56,3 +56,12 @@ test('educational text export is not presented as native WFDB interoperability',
     /native\s+WFDB-compatible|WFDB[-\s]compatible|compatible\s+(?:with|to)\s+(?:the\s+)?WFDB|interoperable\s+with\s+WFDB/i
   );
 });
+
+test('verification documentation separates Node DOM tests from real-browser evidence', () => {
+  const readme = read('README.md');
+  assert.match(readme, /DOM and Canvas doubles in `test\/helpers\.js`, not a real browser/);
+  assert.match(readme, /`npm run audit` is separate real-browser evidence and is not part of\s+`npm test`/);
+  assert.match(readme, /npm install --no-save --no-audit --no-fund playwright@1\.65\.1/);
+  assert.match(readme, /optional maintainer workstation tools, not clean-clone reproduction requirements/);
+  assert.match(readme, /untracked local `scripts\/omnivoice_say\.py` helper/);
+});

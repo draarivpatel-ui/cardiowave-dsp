@@ -244,7 +244,15 @@ async function auditViewport(browser, width, height) {
   await context.close();
 }
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio'] });
+const browserArgs = ['--mute-audio'];
+if (process.env.CARDIOWAVE_BROWSER_NO_SANDBOX === '1') browserArgs.push('--no-sandbox');
+let browser;
+try {
+  browser = await chromium.launch({ channel: 'chrome', headless: true, args: browserArgs });
+} catch {
+  console.log('Chrome channel unavailable; using bundled Chromium.');
+  browser = await chromium.launch({ headless: true, args: browserArgs });
+}
 for (const [w, h] of [[1440, 900], [390, 844]]) {
   try {
     await auditViewport(browser, w, h);
