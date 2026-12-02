@@ -1,9 +1,7 @@
 // Headless Chromium audit for the CardioWave DSP workbench.
 // Run: node scripts/browser-audit.mjs
-import { createRequire } from 'node:module';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
 
@@ -11,20 +9,8 @@ let chromium;
 try {
   ({ chromium } = await import('playwright'));
 } catch {
-  const candidates = [];
-  const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  try { candidates.push(execFileSync(npmCmd, ['root', '-g'], { encoding: 'utf8' }).trim() + '/package.json'); } catch {}
-  candidates.push(path.join(homedir(), '.npm-global/lib/node_modules/omniroute/package.json'));
-  let loaded = false;
-  for (const anchor of candidates) {
-    try {
-      const req = createRequire(anchor);
-      ({ chromium } = req('playwright'));
-      loaded = true;
-      break;
-    } catch {}
-  }
-  if (!loaded) throw new Error('Playwright not found');
+  console.error('Playwright not found. Install it without changing package.json: npm install --no-save --no-audit --no-fund playwright@1.65.1');
+  process.exit(1);
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
