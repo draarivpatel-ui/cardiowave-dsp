@@ -1,7 +1,7 @@
 /*
  * CardioWave DSP
  * 12-lead synthetic ECG (McSharry ODE), Pan-Tompkins QRS detection,
- * heart-rate variability analysis, and PhysioNet/WFDB export.
+ * heart-rate variability analysis, and WFDB-inspired educational text/CSV export.
  *
  * Zero dependencies. Pure computation and file generation.
  * For education and research only. Not a medical device and not for diagnosis.

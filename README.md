@@ -16,7 +16,7 @@ npm test
 node --test test/*.test.js test/*.test.mjs
 ```
 
-Node 18.1 or newer is required for `node --test`. The browser needs no specific Node version. The default suite, including the static accessibility and print integrity regressions, is verified on MSI at 349 passing tests, 0 failures with Node v26.13.1 and npm 11.20.0. These are Node tests; UI coverage uses the dependency-free DOM and Canvas doubles in `test/helpers.js`, not a real browser.
+Node 18.1 or newer is required for `node --test`. The browser needs no specific Node version. The default suite, including the static accessibility and print integrity regressions, is verified in a Linux CI / headless Node test environment at 349 passing tests, 0 failures with Node v26.13.1 and npm 11.20.0. These are Node tests; UI coverage uses the dependency-free DOM and Canvas doubles in `test/helpers.js`, not a real browser.
 
 ## Optional real-browser audit
 
@@ -28,7 +28,7 @@ npx playwright install chromium-headless-shell
 npm run audit
 ```
 
-The audit first tries an installed Chrome channel and falls back to the bundled Chromium headless shell. On Linux, Chromium also needs its system shared libraries. With sudo, `npx playwright install-deps chromium` installs them. On the unprivileged Ubuntu 24.04 WSL image used for MSI verification, the no-sudo bootstrap downloads `libnspr4`, `libnss3` and `libasound2t64` with `apt-get download`, extracts them with `dpkg-deb` into a local root, and prepends that root's `usr/lib/x86_64-linux-gnu` to `LD_LIBRARY_PATH`.
+The audit first tries an installed Chrome channel and falls back to the bundled Chromium headless shell. On Linux, Chromium also needs its system shared libraries. With sudo, `npx playwright install-deps chromium` installs them. On an unprivileged Ubuntu 24.04 Linux CI image, the no-sudo bootstrap downloads `libnspr4`, `libnss3` and `libasound2t64` with `apt-get download`, extracts them with `dpkg-deb` into a local root, and prepends that root's `usr/lib/x86_64-linux-gnu` to `LD_LIBRARY_PATH`.
 
 ## Maintainer demo tooling
 
