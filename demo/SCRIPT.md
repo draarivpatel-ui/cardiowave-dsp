@@ -39,7 +39,7 @@ npm run demo:check     # ffprobe report
 `synth` writes one OmniVoice batch job for the missing sentences and runs
 it once under `nice -n 19`, so a re-run only synthesizes what changed.
 `capture` first writes `demo/test-proof.txt` from live command output
-(336 Node tests plus the station honesty harness) and refuses to record
+(349 Node tests plus the station honesty harness) and refuses to record
 unless every check is green, then serves the repo on an ephemeral port
 and drives the app in a throwaway headless Chrome (empty profile,
 ephemeral CDP port, real mouse and key events, a visible drawn cursor).
@@ -59,7 +59,7 @@ page ever leaves the demo origin.
 | 0:42 - 1:14 | Generate and analyse: status line, stat grid (F1, sensitivity, precision, RMSE), Lead II with detected versus ground-truth peaks. |
 | 1:14 - 1:36 | Signal tab: 12-lead matrix, Butterworth magnitude response, Pan-Tompkins stages; back to the bench for live Poincare and the rhythm card. |
 | 1:36 - 2:00 | HRV tab: metric report, tachogram, Poincare, Welch PSD with LF/HF bands; evaluation tab runs the nine-case suite and filter verification. |
-| 2:00 - 2:27 | WFDB export preview; live verification card (336 tests, 0 honesty violations); close. |
+| 2:00 - 2:27 | WFDB export preview; live verification card (349 tests, 0 honesty violations); close. |
 
 ## Honesty note
 

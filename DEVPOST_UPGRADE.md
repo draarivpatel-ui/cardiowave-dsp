@@ -13,7 +13,7 @@ This document records what changed when the repository grew from three bare `src
 | Metadata | none | `package.json`, MIT `LICENSE`, `.nojekyll`, `.gitignore` |
 | Documentation | none | `README.md` and this file |
 | Verification | none | quantitative Evaluation tab with baseline comparison, nine-case benchmark suite, filter verification and documented failure modes |
-| Export | none in the browser | browser-local WFDB `.hea`, `.csv` and `.qrs` text generation |
+| Export | none in the browser | browser-local WFDB-inspired educational `.hea`, `.csv` and `.qrs` text generation (not native WFDB-compatible files) |
 
 ## New user-facing capabilities
 
@@ -71,7 +71,7 @@ No npm dependencies, no dev dependencies, no CDN links, no fonts, no images, no 
 3. Inspect the Lead II plot, then use keys `1` through `6` or click through Signal, HRV, Evaluation, Export and Docs.
 4. On Evaluation, press **Run suite** to fill the nine-case benchmark table and the mean F1 summary. Note where the ensemble beats the baseline and where the noisy stress case degrades.
 5. Choose the **Heavy artefact stress test** preset, regenerate, and compare the F1 and false-positive counts.
-6. On WFDB export, build and download the `.hea`, `.csv` and `.qrs` files.
+6. On the WFDB-inspired educational text/CSV export, build and download the `.hea`, `.csv` and `.qrs` files.
 7. Run `npm test` in a terminal to show the deterministic verification suite.
 
 ## Files added or modified
