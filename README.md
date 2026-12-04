@@ -6,6 +6,8 @@ A self-contained, zero-dependency engineering workbench for synthetic 12-lead EC
 
 **Live demo:** [https://aariv.xyz/cardiowave-dsp/](https://aariv.xyz/cardiowave-dsp/)
 
+**Devpost submission:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md) with a judge-ready 60-second walkthrough, verification command, and assistance disclosure.
+
 ## Quick start
 
 Open `index.html` in any modern browser. There is no build step, no package install, no server, and no network request. Every script is a plain browser file and every source module is a UMD wrapper that also loads under Node.
