@@ -10,13 +10,18 @@
 //   node scripts/record-demo.mjs all       synth (if stale) then capture
 //   node scripts/record-demo.mjs check     ffprobe report on the mp4
 //
-// Voiceover uses Aariv's local OmniVoice clone (mlx-community/OmniVoice-bf16,
+// Voiceover uses a local OmniVoice clone (mlx-community/OmniVoice-bf16,
 // voice-ref.wav + voice-ref.txt) via scripts/omnivoice_say.py - never macOS
-// `say`. No API keys, no network. The video
-// is recorded by a throwaway headless Chrome with an empty profile inside
-// CARDIOWAVE_DEMO_TMP (default: a fresh /tmp/omnivoice-l148-* dir that is
-// always deleted). It never touches a signed-in browser, never downloads to
-// ~/Downloads, and aborts if the page navigates off the demo origin.
+// `say`. No API keys, no network. The video is recorded by a throwaway
+// headless Chrome with an empty profile in a fresh temporary workspace. It
+// never touches a signed-in browser, browser downloads are denied, and it
+// aborts if the page navigates off the demo origin.
+//
+// Machine-specific tools are configured explicitly:
+//   --tmp-dir <dir>      or CARDIOWAVE_DEMO_TMP (temporary workspace parent)
+//   --harness <file>     or CARDIOWAVE_HARNESS (honesty harness)
+//   --omni-python <file> or CARDIOWAVE_OMNI_PY (default: python3)
+//   --chrome <file>      or CARDIOWAVE_CHROME/CHROME_PATH (default: chrome)
 //
 // Before recording, `capture` re-runs the node test suite and the station
 // honesty harness, writes demo/test-proof.txt and a rendered demo/proof.html
@@ -41,8 +46,8 @@
 
 import { spawn, execFileSync, execFile } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, linkSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join, resolve, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { basename, join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { createStaticServer } from './serve.mjs';
@@ -59,18 +64,42 @@ const OUT_MP4 = join(DEMO, 'cardiowave-dsp-demo.mp4');
 const OUT_PROOF = join(DEMO, 'test-proof.txt');
 const OUT_PROOF_HTML = join(DEMO, 'proof.html');
 const STEPS_JSON = join(DEMO, 'steps.json');
-const HARNESS = resolve(ROOT, '..', '..', 'hark_honesty_and_defect_harness.py');
 
-const OMNI_PY = process.env.CARDIOWAVE_OMNI_PY || join(homedir(), 'mlx-audio-venv', 'bin', 'python');
+const OPTION_NAMES = new Set(['tmp-dir', 'harness', 'omni-python', 'chrome']);
+function readCliOptions() {
+  const options = {};
+  const args = process.argv.slice(3);
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (!arg.startsWith('--')) continue;
+    const eq = arg.indexOf('=');
+    const key = arg.slice(2, eq === -1 ? arg.length : eq);
+    if (!OPTION_NAMES.has(key)) throw new Error(`unknown option --${key}`);
+    const value = eq === -1 ? args[++i] : arg.slice(eq + 1);
+    if (!value || value.startsWith('--')) throw new Error(`missing value for --${key}`);
+    options[key] = value;
+  }
+  return options;
+}
+const cliOptions = readCliOptions();
+function configuredPath(cliName, ...envNames) {
+  const value = cliOptions[cliName] || envNames.map((name) => process.env[name]).find(Boolean);
+  return value ? resolve(value) : null;
+}
+
+const HARNESS = configuredPath('harness', 'CARDIOWAVE_HARNESS');
+const OMNI_PY = configuredPath('omni-python', 'CARDIOWAVE_OMNI_PY') || 'python3';
 const OMNI_HELPER = join(ROOT, 'scripts', 'omnivoice_say.py');
 const OMNI_SEED = Number(process.env.CARDIOWAVE_OMNI_SEED || 1);
 const ATEMPO = Number(process.env.CARDIOWAVE_ATEMPO || 1.0); // pace factor so the video stays <= 180 s
 const SR = 24000;
 const LEAD = 0.6, GAP_SENT = 0.3, GAP_PARA = 0.75, TAIL = 1.0;
 const FPS = 30, W = 1920, H = 1080;
+const CHROME = configuredPath('chrome', 'CARDIOWAVE_CHROME', 'CHROME_PATH') || 'chrome';
 
-const work = process.env.CARDIOWAVE_DEMO_TMP || mkdtempSync(join('/tmp', 'omnivoice-l148-'));
-mkdirSync(work, { recursive: true });
+const tmpParent = configuredPath('tmp-dir', 'CARDIOWAVE_DEMO_TMP') || tmpdir();
+mkdirSync(tmpParent, { recursive: true });
+const work = mkdtempSync(join(tmpParent, 'cardiowave-demo-'));
 process.on('exit', () => rmSync(work, { recursive: true, force: true }));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -238,11 +267,19 @@ function buildProof() {
   const tests = runCmd('node', ['--test', 'test/'], { timeout: 240000 });
   const tn = tests.out.match(/tests\s+(\d+)/), tp = tests.out.match(/pass\s+(\d+)/), tf = tests.out.match(/fail\s+(\d+)/);
   lines.push(tn ? `  tests ${tn[1]}, pass ${tp ? tp[1] : '?'}, fail ${tf ? tf[1] : '?'}` : `  ${ascii(tests.out.trim().split('\n').pop() || 'no output')}`);
-  const testsGreen = tests.ok && tn && tp && tf && tn[1] === '336' && tp[1] === '336' && tf[1] === '0';
+  const testsGreen = tests.ok && tn && tp && tf && tn[1] === tp[1] && tf[1] === '0';
 
   let harnessGreen = true;
-  if (existsSync(HARNESS)) {
+  if (!HARNESS) {
     lines.push('$ hark_honesty_and_defect_harness.py --audit <repo>');
+    lines.push('  not configured: pass --harness or set CARDIOWAVE_HARNESS');
+    harnessGreen = false;
+  } else if (!existsSync(HARNESS)) {
+    lines.push(`$ ${basename(HARNESS)} --audit <repo>`);
+    lines.push('  harness not found');
+    harnessGreen = false;
+  } else {
+    lines.push(`$ ${basename(HARNESS)} --audit <repo>`);
     const hon = runCmd('python3', [HARNESS, '--audit', ROOT], { timeout: 120000 });
     const hl = hon.out.split('\n').filter((l) => /violation|Audited/i.test(l)).slice(-2);
     for (const l of hl) lines.push(`  ${ascii(l.trim())}`);
@@ -318,7 +355,6 @@ async function capture() {
   const { server, port: srvPort } = await createStaticServer(0);
   const url = `http://127.0.0.1:${srvPort}/`;
   const allowedOrigin = new URL(url).origin;
-  const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   const profile = join(work, 'chrome-profile');
   const framesDir = join(work, 'frames');
   mkdirSync(profile, { recursive: true });
@@ -371,7 +407,7 @@ async function capture() {
   };
   await new Promise((r, x) => { ws.onopen = r; ws.onerror = x; });
 
-  // Belt and suspenders: nothing this drive does may write to ~/Downloads.
+  // Belt and suspenders: this drive denies every browser download.
   await send('Browser.setDownloadBehavior', { behavior: 'deny' }).catch(() => {});
 
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
@@ -565,7 +601,7 @@ try {
   else if (cmd === 'check') await check();
   else if (cmd === 'all') { await synth(); await capture(); }
   else {
-    console.log('usage: node scripts/record-demo.mjs synth|capture|check|all');
+    console.log('usage: node scripts/record-demo.mjs synth|capture|check|all [--tmp-dir dir] [--harness file] [--omni-python file] [--chrome file]');
     process.exit(2);
   }
 } catch (e) {

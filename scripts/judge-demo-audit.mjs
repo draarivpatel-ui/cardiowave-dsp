@@ -10,7 +10,21 @@ const docs = path.join(root, 'docs');
 const profile = await mkdtemp(path.join(root, '.judge-capture-'));
 const { server, port } = await createStaticServer(0);
 const origin = `http://127.0.0.1:${port}`;
-const chrome = spawn(process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
+function cliOption(name) {
+  const inline = process.argv.find((arg) => arg.startsWith(`--${name}=`));
+  if (inline) {
+    const value = inline.slice(name.length + 3);
+    if (!value) throw new Error(`missing value for --${name}`);
+    return value;
+  }
+  const index = process.argv.indexOf(`--${name}`);
+  if (index === -1) return null;
+  const value = process.argv[index + 1];
+  if (!value || value.startsWith('--')) throw new Error(`missing value for --${name}`);
+  return value;
+}
+const chromeExecutable = cliOption('chrome') || process.env.CARDIOWAVE_CHROME || process.env.CHROME_PATH || 'chrome';
+const chrome = spawn(chromeExecutable, [
   '--headless=new', '--mute-audio', '--no-first-run', '--no-default-browser-check',
   '--disable-background-networking', '--disable-component-update', '--disable-sync',
   '--disable-extensions', '--remote-debugging-pipe', `--user-data-dir=${profile}`
