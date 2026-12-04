@@ -11,17 +11,17 @@ CardioWave DSP is a zero-dependency browser workbench that turns signal-processi
 
 ## 60-second judge demo script
 
-**0 to 10 seconds:** Open the live demo. On the **Workbench** tab, point out the **Clinical 12-lead, 72 bpm** preset, the seeded record controls, and the educational-use disclaimer. Press **Generate and analyse**.
+**0 to 15 seconds:** Open the live demo. Point out the educational-use disclaimer, then press **Run 30s Judge Demo** in the first viewport. The one-click flow generates a seeded 30-second 12-lead record, compares single-lead Pan-Tompkins with the voting ensemble, and scores ten annotated rhythm strips. Highlight the measured F1 comparison, false and missed beats, rhythm matches, rate error, and the "synthetic fixtures only" caveat, then press **Inspect full results**.
 
-**10 to 20 seconds:** Read the status line and run-summary cards. Show **Lead II with detected R peaks**: solid detected markers, dashed ground-truth markers, the live Poincare plot with its SD1/SD2 ellipse, and the rhythm-classification card with artefact flags.
+**15 to 25 seconds:** In **Evaluation**, point to the underlying detector table, the nine deterministic benchmark cases, the ten per-strip rows and per-class metrics, the filter PASS/FAIL table, the vote-count sweep, and the written failure modes.
 
-**20 to 30 seconds:** Open **Signal & leads**. Show the 12-lead matrix, the Butterworth magnitude response, and the three Pan-Tompkins stages: filtered signal, squared derivative, and integration envelope.
+**25 to 35 seconds:** Return to **Workbench**. Show the seeded controls, **Lead II with detected R peaks**, the live Poincare plot with its SD1/SD2 ellipse, and the rhythm-classification card with artefact flags.
 
-**30 to 40 seconds:** Open **Evaluation**. The live detection score compares the single lead II baseline with the 12-lead voting ensemble. Press **Run suite** and point to the nine deterministic cases, mean F1 summary, filter verification PASS/FAIL table, and written failure modes.
+**35 to 42 seconds:** Open **Signal & leads**. Show the 12-lead matrix, the Butterworth magnitude response, and the three Pan-Tompkins stages: filtered signal, squared derivative, and integration envelope.
 
-**40 to 50 seconds:** Return to **Workbench**, choose **Heavy artefact stress test**, and press **Generate and analyse** again. Show how mains hum, baseline wander, false positives, sensitivity, precision, and the artefact flags change instead of hiding the stress case.
+**42 to 52 seconds:** Return to **Workbench**, choose **Heavy artefact stress test**, and press **Generate and analyse**. Show how mains hum, baseline wander, false positives, sensitivity, precision, and the artefact flags change instead of hiding the stress case.
 
-**50 to 60 seconds:** Open **WFDB-inspired export**. Press **Build files** to preview the educational `.hea`, `.csv`, and `.qrs` text outputs, then **Build clinical files** for the filtered CSV, fingerprinted JSON report, printable pink-grid SVG strip, and **Print strip** control. Close on the fact that all state is synthetic, deterministic, local, and shareable through the URL hash.
+**52 to 60 seconds:** Open **WFDB-inspired export**. Press **Build files** to preview the educational `.hea`, `.csv`, and `.qrs` text outputs, then **Build clinical files** for the filtered CSV, fingerprinted JSON report, printable pink-grid SVG strip, and **Print strip** control. Close on the fact that all state is synthetic, deterministic, local, and shareable through the URL hash.
 
 ## Inspiration
 

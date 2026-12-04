@@ -39,9 +39,19 @@ test('index.html carries a Permissions-Policy', () => {
   }
 });
 
-test('no external URLs, scripts, stylesheets, fonts or iframes', () => {
+test('no external runtime URLs, scripts, stylesheets, fonts or iframes', () => {
   const html = read('index.html');
-  assert.doesNotMatch(html, /https?:\/\//);
+  const canonical = 'https://aariv.xyz/cardiowave-dsp/';
+  const image = canonical + 'docs/og-preview.png';
+  const socialMeta = [
+    '<meta property="og:url" content="' + canonical + '">',
+    '<meta property="og:image" content="' + image + '">',
+    '<meta name="twitter:image" content="' + image + '">'
+  ];
+  for (const tag of socialMeta) assert.ok(html.includes(tag), 'missing ' + tag);
+  assert.ok(exists('docs/og-preview.png'));
+  const withoutSocialMeta = socialMeta.reduce((text, tag) => text.replace(tag, ''), html);
+  assert.doesNotMatch(withoutSocialMeta, /https?:\/\//);
   assert.doesNotMatch(html, /src=["']\/\//);
   assert.doesNotMatch(html, /<iframe/i);
   assert.doesNotMatch(read('style.css'), /@import|url\(/i);
