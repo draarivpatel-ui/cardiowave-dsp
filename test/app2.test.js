@@ -285,3 +285,125 @@ test('clinicalFiles works before an evaluation exists', () => {
   assert.ok(files.csv.length > 100);
   assert.match(files.fingerprint, /^[0-9a-f]{64}$/);
 });
+
+test('judge demo begins with unmeasured values and a disabled details action', () => {
+  const { doc, state } = freshApp();
+  assert.equal(state.judgeResult, null);
+  assert.equal(txt(doc, 'judge-baseline'), 'Not run');
+  assert.equal(txt(doc, 'judge-rhythm'), 'Not run');
+  assert.equal(el(doc, 'judge-view-details').disabled, true);
+});
+
+test('judge demo generates a deterministic 30-second record and scores real engines', () => {
+  const { doc, state } = freshApp();
+  state.applyControls({ heartRate: 180, seed: 99, detectorMode: 'single', gate: 0.6 });
+  el(doc, 'run-judge-demo').click();
+  const rec = state.getRecord(), ev = state.getEvaluation(), bench = state.getRhythmBench();
+  assert.equal(rec.signals.length, 12);
+  assert.equal(rec.signals[0].length, 7500);
+  assert.equal(rec.options.seed, 42);
+  assert.equal(rec.options.heartRate, 72);
+  assert.equal(el(doc, 'detectorMode').value, 'ensemble');
+  assert.equal(state.judgeResult.baselineF1, ev.singleScore.f1);
+  assert.equal(state.judgeResult.ensembleF1, ev.ensembleScore.f1);
+  assert.equal(txt(doc, 'judge-baseline'), ev.singleScore.f1.toFixed(3) + ' F1');
+  assert.equal(txt(doc, 'judge-ensemble'), ev.ensembleScore.f1.toFixed(3) + ' F1');
+  assert.equal(txt(doc, 'judge-rhythm'), bench.correct + ' / ' + bench.total);
+  assert.equal(txt(doc, 'judge-mae'), bench.maeBpm.toFixed(1) + ' bpm');
+  assert.equal(txt(doc, 'judge-errors'), ev.ensembleScore.falsePositives + ' / ' + ev.ensembleScore.falseNegatives);
+  assert.equal(el(doc, 'rhythm-bench-body').children.length, 10);
+  assert.match(txt(doc, 'judge-provenance'), /150 ms; lead clustering 50 ms/);
+  assert.equal(el(doc, 'judge-verdict').getAttribute('data-state'), 'complete');
+  assert.equal(el(doc, 'judge-verdict').getAttribute('aria-busy'), 'false');
+  assert.equal(el(doc, 'run-judge-demo').disabled, false);
+});
+
+test('judge demo yields between stages and blocks duplicate runs and keyboard regeneration', () => {
+  const queued = [];
+  const { doc, state } = freshApp({ setTimeout(fn) { queued.push(fn); } });
+  el(doc, 'run-judge-demo').click();
+  el(doc, 'run-judge-demo').click();
+  assert.equal(queued.length, 1);
+  assert.equal(el(doc, 'run-judge-demo').disabled, true);
+  assert.equal(el(doc, 'heartRate').disabled, true);
+  assert.equal(state.getRecord(), null);
+  assert.equal(state.run(), false);
+  queued.shift()();
+  assert.equal(state.getRecord().duration, 30);
+  assert.equal(state.judgeResult, null);
+  assert.equal(el(doc, 'judge-step-benchmark').getAttribute('data-state'), 'active');
+  queued.shift()();
+  assert.equal(state.judgeResult.total, 10);
+  assert.equal(el(doc, 'heartRate').disabled, false);
+  assert.equal(el(doc, 'judge-view-details').disabled, false);
+});
+
+test('judge demo details opens the populated evaluation tab and moves keyboard focus', () => {
+  const { doc } = freshApp();
+  el(doc, 'run-judge-demo').click();
+  el(doc, 'judge-view-details').click();
+  assert.equal(el(doc, 'tab-eval').getAttribute('aria-selected'), 'true');
+  assert.equal(doc.activeElement, el(doc, 'tab-eval'));
+  assert.equal(el(doc, 'score-body').children.length, 2);
+  assert.equal(el(doc, 'rhythm-bench-body').children.length, 10);
+});
+
+test('a normal run invalidates the previous judge verdict rather than leaving stale scores', () => {
+  const { doc, state } = freshApp();
+  el(doc, 'run-judge-demo').click();
+  state.applyControls({ seed: 17 });
+  state.run();
+  assert.equal(state.judgeResult, null);
+  assert.equal(txt(doc, 'judge-ensemble'), 'Not run');
+  assert.equal(el(doc, 'judge-view-details').disabled, true);
+});
+
+test('judge demo generation failure clears scores, unlocks controls and permits retry', () => {
+  const Cardio = require('../src/cardio.js');
+  const generate = Cardio.generateECG;
+  const { doc, state } = freshApp();
+  try {
+    Cardio.generateECG = () => { throw new Error('test generation failure'); };
+    el(doc, 'run-judge-demo').click();
+    assert.equal(state.judgeResult, null);
+    assert.equal(el(doc, 'judge-verdict').getAttribute('data-state'), 'error');
+    assert.match(txt(doc, 'judge-demo-status'), /retry/);
+    assert.equal(el(doc, 'run-judge-demo').disabled, false);
+    assert.equal(el(doc, 'judge-verdict').getAttribute('aria-busy'), 'false');
+  } finally { Cardio.generateECG = generate; }
+  el(doc, 'run-judge-demo').click();
+  assert.equal(state.judgeResult.total, 10);
+});
+
+test('judge demo benchmark failure cannot retain a previous successful verdict', () => {
+  const Rhythm = require('../src/rhythm.js');
+  const benchmark = Rhythm.runRhythmBenchmark;
+  const { doc, state } = freshApp();
+  el(doc, 'run-judge-demo').click();
+  try {
+    Rhythm.runRhythmBenchmark = () => { throw new Error('test benchmark failure'); };
+    el(doc, 'run-judge-demo').click();
+    assert.equal(state.judgeResult, null);
+    assert.equal(txt(doc, 'judge-rhythm'), 'Not run');
+    assert.equal(el(doc, 'judge-view-details').disabled, true);
+    assert.match(txt(doc, 'judge-demo-status'), /test benchmark failure/);
+    assert.equal(el(doc, 'run-judge-demo').disabled, false);
+  } finally { Rhythm.runRhythmBenchmark = benchmark; }
+});
+
+test('judge verdict reports poor results instead of asserting a predetermined success', () => {
+  const Rhythm = require('../src/rhythm.js');
+  const benchmark = Rhythm.runRhythmBenchmark;
+  const queued = [];
+  const { doc, state } = freshApp({ setTimeout(fn) { queued.push(fn); } });
+  try {
+    Rhythm.runRhythmBenchmark = () => Object.assign({}, benchmark(), { correct: 7, accuracy: 0.7 });
+    el(doc, 'run-judge-demo').click();
+    queued.shift()();
+    state.getEvaluation().ensembleScore.f1 = 0.2;
+    queued.shift()();
+    assert.match(txt(doc, 'judge-demo-status'), /No ensemble gain.*7\/10 rhythm matches/);
+    assert.equal(txt(doc, 'judge-ensemble'), '0.200 F1');
+    assert.equal(txt(doc, 'judge-rhythm'), '7 / 10');
+  } finally { Rhythm.runRhythmBenchmark = benchmark; }
+});

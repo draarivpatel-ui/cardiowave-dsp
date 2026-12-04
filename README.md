@@ -4,9 +4,21 @@ A self-contained, zero-dependency engineering workbench for synthetic 12-lead EC
 
 > **Education and research only.** This project generates synthetic signals and is not a medical device. It must not be used for diagnosis, treatment, monitoring, triage, or any clinical decision. No real patient data is used or stored.
 
-**Live demo:** [https://aariv.xyz/cardiowave-dsp/](https://aariv.xyz/cardiowave-dsp/)
+**[Open the live workbench](https://aariv.xyz/cardiowave-dsp/)** · **[Watch the recorded demo](demo/cardiowave-dsp-demo.mp4)** · [Submission walkthrough](DEVPOST_SUBMISSION.md)
 
-**Devpost submission:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md) with a judge-ready 60-second walkthrough, verification command, and assistance disclosure.
+ECG noise can hide beats; test what your detector misses without using patient data.
+
+Select **Run 30s Judge Demo** to generate 30 seconds of seeded, synthetic 12-lead ECG, compare the real single-lead Pan-Tompkins and voting-ensemble detectors, then score ten annotated rhythm strips. The live verdict reports measured F1, false and missed beats, rhythm matches and rate error. It computes as quickly as your browser allows, rather than playing a 30-second animation. **Inspect full results** opens the underlying score and per-strip tables.
+
+![Live judge demo with measured detector comparison, rhythm matches, rate error and a synthetic Lead II trace](docs/judge-demo.png)
+
+| Inspect the signal pipeline | Inspect every benchmark strip |
+| --- | --- |
+| ![Twelve-lead ECG matrix, Butterworth response and Pan-Tompkins stages](docs/signal-lab.png) | ![Ten-strip rhythm benchmark with class metrics, detection errors and rate estimates](docs/rhythm-benchmark.png) |
+
+These are captures of the running local UI, not interface mockups. The 1200 by 630 [social preview](docs/og-preview.png) is also captured from the live demo. The recorded video predates the one-click judge flow.
+
+The judge record uses seed 42 at 250 Hz, four lead votes, a 0.20 amplitude gate and a 50 ms clustering window. Both QRS detectors are scored against model ground truth with a **150 ms match window**, which is distinct from lead clustering. The ten-strip result is a synthetic fixture check, not clinical validation or evidence of generalisation to patients.
 
 ## Quick start
 
@@ -31,6 +43,10 @@ npm run audit
 ```
 
 The audit first tries an installed Chrome channel and falls back to the bundled Chromium headless shell. On Linux, Chromium also needs its system shared libraries. With sudo, `npx playwright install-deps chromium` installs them. On an unprivileged Ubuntu 24.04 Linux CI image, the no-sudo bootstrap downloads `libnspr4`, `libnss3` and `libasound2t64` with `apt-get download`, extracts them with `dpkg-deb` into a local root, and prepends that root's `usr/lib/x86_64-linux-gnu` to `LD_LIBRARY_PATH`.
+
+### Dependency-free judge demo capture
+
+With an existing Chrome installation, `node scripts/judge-demo-audit.mjs` starts the local server and a fresh headless browser, clicks the actual controls, verifies measured results, exercises retry and manual-run invalidation, checks mobile overflow and writes the four screenshots above. No package install is needed. The default executable is the standard macOS Google Chrome path; set `CHROME_PATH` to an existing Chromium executable elsewhere. The browser uses a temporary empty profile inside this repository, never a signed-in profile, and removes it when finished.
 
 ## Maintainer demo tooling
 

@@ -7,7 +7,12 @@
 <meta property="og:title" content="CardioWave DSP | 12-Lead ECG Workbench">
 <meta property="og:description" content="Synthetic 12-lead ECG synthesis, Pan-Tompkins QRS detection, HRV analysis, rhythm classification, and deterministic educational exports in a zero-dependency browser workbench.">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="/cardiowave-dsp/docs/og-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CardioWave DSP live synthetic ECG evaluation with measured detector scores">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/cardiowave-dsp/docs/og-preview.png">
 <meta name="twitter:title" content="CardioWave DSP | 12-Lead ECG Workbench">
 <meta name="twitter:description" content="Synthetic 12-lead ECG synthesis, QRS detection, HRV analysis, rhythm classification, and educational exports in a zero-dependency browser workbench.">
 <meta name="color-scheme" content="dark light">
@@ -48,6 +53,42 @@
 </nav>
 
 <main id="main" tabindex="-1">
+
+<section class="judge-demo" aria-label="One-click synthetic ECG evaluation">
+  <div class="judge-intro">
+    <h2>ECG noise can hide beats; test what your detector misses without using patient data.</h2>
+    <button type="button" id="run-judge-demo" class="btn btn-primary" aria-describedby="judge-demo-scope">Run 30s Judge Demo</button>
+    <p id="judge-demo-scope" class="judge-scope">30 seconds of synthetic ECG, computed in your browser. No upload, account or patient data.</p>
+    <ol class="judge-steps" aria-label="Demo pipeline">
+      <li id="judge-step-generate">Generate 12 leads</li>
+      <li id="judge-step-detect">Compare QRS detectors</li>
+      <li id="judge-step-benchmark">Score 10 rhythm strips</li>
+    </ol>
+    <div class="canvas-wrap judge-trace">
+      <canvas id="judge-ecg" role="img" aria-label="Synthetic Lead II preview with ensemble detections and model ground truth"></canvas>
+    </div>
+  </div>
+  <div id="judge-verdict" class="judge-verdict" data-state="idle" aria-busy="false">
+    <div class="card-head"><h3>Live evaluation</h3><span class="judge-measured">Computed, not prerecorded</span></div>
+    <p id="judge-demo-status" class="judge-result" role="status" aria-live="polite" aria-atomic="true">Run the demo to measure the difference.</p>
+    <div class="judge-comparison" aria-label="QRS F1 comparison on the generated record">
+      <div class="judge-score-row"><span>Single-lead Pan-Tompkins</span><strong id="judge-baseline">Not run</strong></div>
+      <div class="judge-bar" aria-hidden="true"><span id="judge-baseline-bar" class="judge-baseline-bar"></span></div>
+      <div class="judge-score-row"><span>12-lead voting ensemble</span><strong id="judge-ensemble">Not run</strong></div>
+      <div class="judge-bar" aria-hidden="true"><span id="judge-ensemble-bar" class="judge-ensemble-bar"></span></div>
+    </div>
+    <dl class="judge-metrics">
+      <div><dt>Rhythm matches</dt><dd id="judge-rhythm">Not run</dd></div>
+      <div><dt>Rate error (MAE)</dt><dd id="judge-mae">Not run</dd></div>
+      <div><dt>False / missed beats</dt><dd id="judge-errors">Not run</dd></div>
+    </dl>
+    <p id="judge-provenance" class="judge-scope">Seed 42, 250 Hz, 30 s. QRS F1 uses a 150 ms match window; lead clustering uses 50 ms.</p>
+    <div class="judge-verdict-footer">
+      <span>Synthetic fixtures only. Not clinical validation.</span>
+      <button type="button" id="judge-view-details" class="btn btn-small" disabled>Inspect full results</button>
+    </div>
+  </div>
+</section>
 
 <!-- ============================= WORKBENCH ============================= -->
 <section id="panel-workbench" role="tabpanel" aria-labelledby="tab-workbench" class="panel active">

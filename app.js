@@ -511,8 +511,8 @@
 
     /* --- plots --- */
 
-    function drawECG() {
-      var c = setupCanvas(byId('ecg-canvas'), 260);
+    function drawECG(canvasId, height) {
+      var c = setupCanvas(byId(canvasId || 'ecg-canvas'), height || 260);
       if (!c) return;
       var p = frame(c.ctx, c.w, c.h, { l: 46, r: 12, t: 14, b: 28 });
       if (!state.record) { label(c.ctx, 'No record yet. Run the generator.', p.l + 8, c.h / 2); return; }
@@ -1160,9 +1160,91 @@
       return applied;
     }
 
+    function resetJudgeVerdict() {
+      state.judgeResult = null;
+      var card = byId('judge-verdict');
+      if (card) card.setAttribute('data-state', 'idle');
+      ['judge-baseline', 'judge-ensemble', 'judge-rhythm', 'judge-mae', 'judge-errors'].forEach(function (id) { text(byId(id), 'Not run'); });
+      ['judge-baseline-bar', 'judge-ensemble-bar'].forEach(function (id) { var bar = byId(id); if (bar) bar.style.width = '0%'; });
+      ['judge-step-generate', 'judge-step-detect', 'judge-step-benchmark'].forEach(function (id) { var step = byId(id); if (step) step.removeAttribute('data-state'); });
+      text(byId('judge-demo-status'), 'Run the demo to measure the difference.');
+      text(byId('judge-provenance'), 'Seed 42, 250 Hz, 30 s. QRS F1 uses a 150 ms match window; lead clustering uses 50 ms.');
+      if (byId('judge-view-details')) byId('judge-view-details').disabled = true;
+    }
+
+    function runJudgeDemo() {
+      if (state.judgeRunning) return;
+      resetJudgeVerdict();
+      state.judgeRunning = true;
+      var started = Date.now();
+      var card = byId('judge-verdict');
+      card.setAttribute('aria-busy', 'true');
+      card.setAttribute('data-state', 'running');
+      var controls = ['run-judge-demo', 'run', 'run-eval', 'run-suite', 'run-rhythm-bench', 'reset', 'preset'].concat(Object.keys(DEFAULTS)).map(function (id) {
+        var el = byId(id);
+        var disabled = el ? el.disabled : false;
+        if (el) el.disabled = true;
+        return { el: el, disabled: disabled };
+      });
+      text(byId('judge-demo-status'), 'Generating 30 seconds of synthetic ECG and comparing both QRS detectors...');
+      byId('judge-step-generate').setAttribute('data-state', 'active');
+      byId('judge-step-detect').setAttribute('data-state', 'active');
+
+      function finish(error) {
+        state.judgeRunning = false;
+        controls.forEach(function (control) { if (control.el) control.el.disabled = control.disabled; });
+        card.setAttribute('aria-busy', 'false');
+        if (error) {
+          resetJudgeVerdict();
+          card.setAttribute('data-state', 'error');
+          text(byId('judge-demo-status'), 'Demo could not finish. ' + error.message + ' Select Run 30s Judge Demo to retry.');
+        }
+      }
+
+      w.setTimeout(function () {
+        try {
+          applyControls(Object.assign({}, PRESETS.clinical, { duration: 30 }));
+          setValue('preset', 'clinical');
+          activate(0, false);
+          if (!run(true)) throw new Error('Signal generation or analysis failed.');
+          byId('judge-step-generate').setAttribute('data-state', 'done');
+          byId('judge-step-detect').setAttribute('data-state', 'done');
+          byId('judge-step-benchmark').setAttribute('data-state', 'active');
+          text(byId('judge-demo-status'), 'QRS scores measured. Running the ten annotated rhythm strips...');
+          w.setTimeout(function () {
+            try {
+              renderRhythmBench();
+              var ev = state.evaluation;
+              var bench = state.rhythmBench;
+              var delta = ev.ensembleScore.f1 - ev.singleScore.f1;
+              var elapsed = Date.now() - started;
+              state.judgeResult = { baselineF1: ev.singleScore.f1, ensembleF1: ev.ensembleScore.f1, deltaF1: delta,
+                correct: bench.correct, total: bench.total, maeBpm: bench.maeBpm,
+                falsePositives: ev.ensembleScore.falsePositives, falseNegatives: ev.ensembleScore.falseNegatives, elapsedMs: elapsed };
+              text(byId('judge-baseline'), fmt(ev.singleScore.f1, 3) + ' F1');
+              text(byId('judge-ensemble'), fmt(ev.ensembleScore.f1, 3) + ' F1');
+              byId('judge-baseline-bar').style.width = pct(ev.singleScore.f1);
+              byId('judge-ensemble-bar').style.width = pct(ev.ensembleScore.f1);
+              text(byId('judge-rhythm'), bench.correct + ' / ' + bench.total);
+              text(byId('judge-mae'), fmt(bench.maeBpm, 1) + ' bpm');
+              text(byId('judge-errors'), ev.ensembleScore.falsePositives + ' / ' + ev.ensembleScore.falseNegatives);
+              text(byId('judge-demo-status'), (delta > 0 ? 'Ensemble improves this record by ' + fmt(delta, 3) + ' F1.' : 'No ensemble gain on this record.') + ' ' + bench.correct + '/' + bench.total + ' rhythm matches.');
+              text(byId('judge-provenance'), 'Seed 42, 250 Hz, 30 s. QRS match window 150 ms; lead clustering 50 ms. Completed in ' + fmt(elapsed / 1000, 2) + ' s on this device.');
+              byId('judge-step-benchmark').setAttribute('data-state', 'done');
+              byId('judge-view-details').disabled = false;
+              card.setAttribute('data-state', 'complete');
+              finish();
+            } catch (error) { finish(error); }
+          }, 40);
+        } catch (error) { finish(error); }
+      }, 40);
+    }
+
     /* --- run --- */
 
-    function run() {
+    function run(fromJudge) {
+      if (state.judgeRunning && fromJudge !== true) return false;
+      if (!state.judgeRunning) resetJudgeVerdict();
       var cfg = readControls();
       try {
         var t0 = Date.now();
@@ -1175,14 +1257,14 @@
         stats([
           { label: 'Reference beats', value: String(record.rPeaks.length), note: 'model phase crossings' },
           { label: 'Detections', value: String(cfg.detectorMode === 'single' ? ev.single.peaks.length : ev.ensemble.peaks.length), note: cfg.detectorMode },
-          { label: 'F1 score', value: fmt(score.f1, 3), note: fmt(cfg.toleranceMs, 0) + ' ms tolerance' },
+          { label: 'F1 score', value: fmt(score.f1, 3), note: '150 ms match; ' + fmt(cfg.toleranceMs, 0) + ' ms tolerance for clustering' },
           { label: 'Sensitivity', value: pct(score.sensitivity), note: 'TP / reference' },
           { label: 'Precision', value: pct(score.positivePredictivity), note: 'TP / detections' },
           { label: 'Timing RMSE', value: fmt(score.rmseMs, 1) + ' ms', note: 'matched peaks' },
           { label: 'Mean NN', value: fmt(ev.hrv.meanNN, 1) + ' ms', note: 'detected R-R mean' },
           { label: 'Compute', value: ms + ' ms', note: record.signals[0].length + ' samples x 12' }
         ]);
-        drawECG(); drawLeads(); drawBode(); drawStages(); renderHRV(); renderScores(); renderFilters(); drawSweep();
+        drawECG(); drawECG('judge-ecg', 110); drawLeads(); drawBode(); drawStages(); renderHRV(); renderScores(); renderFilters(); drawSweep();
         renderRhythm(); drawPoincareLive();
         text(byId('export-state'), 'record ready');
         text(byId('clinical-state'), 'record ready');
@@ -1194,8 +1276,10 @@
         setStatus('Generated ' + record.signals.length + ' leads x ' + record.signals[0].length + ' samples at ' +
           record.samplingRate + ' Hz in ' + ms + ' ms. ' + (score.falsePositives + score.falseNegatives) +
           ' unmatched peak events against model ground truth.', 'info');
+        return true;
       } catch (err) {
         setStatus('Engine error: ' + (err && err.message ? err.message : String(err)), 'error');
+        return false;
       }
     }
 
@@ -1254,6 +1338,12 @@
         if (p) { applyControls(p); setStatus('Preset loaded: ' + label + '. Press Generate and analyse.', 'info'); }
       });
       on(byId('run'), 'click', run);
+      on(byId('run-judge-demo'), 'click', runJudgeDemo);
+      on(byId('judge-view-details'), 'click', function () {
+        activate(3, true);
+        var panel = byId('panel-eval');
+        if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'start' });
+      });
       on(byId('run-eval'), 'click', function () { if (!state.record) run(); renderScores(); renderFilters(); drawScores(); });
       on(byId('run-suite'), 'click', function () { setStatus('Running nine deterministic benchmark cases...', 'info'); renderSuite(); });
       on(byId('reset'), 'click', function () { applyControls(DEFAULTS); setValue('preset', 'clinical'); setStatus('Defaults restored. Press Generate and analyse.', 'info'); });
@@ -1284,7 +1374,7 @@
       });
       if (w.addEventListener) w.addEventListener('resize', function () {
         if (!state.record) return;
-        drawECG(); drawLeads(); drawBode(); drawStages(); drawHRV(); drawScores(); drawSweep(); drawPoincareLive();
+        drawECG(); drawECG('judge-ecg', 110); drawLeads(); drawBode(); drawStages(); drawHRV(); drawScores(); drawSweep(); drawPoincareLive();
       });
       /* Normalise controls whose stub or hand-built DOMs may carry an
          empty value; real markup already ships these defaults. */
@@ -1306,7 +1396,8 @@
       activate(0, false);
       ['download-header', 'download-signals', 'download-ann', 'download-csv', 'download-json', 'download-svg', 'print-strip'].forEach(function (id) { var el = byId(id); if (el) el.disabled = true; });
       renderFilters();
-      drawECG(); drawLeads(); drawBode(); drawStages(); drawHRV(); drawScores(); drawSweep(); drawPoincareLive();
+      resetJudgeVerdict();
+      drawECG(); drawECG('judge-ecg', 110); drawLeads(); drawBode(); drawStages(); drawHRV(); drawScores(); drawSweep(); drawPoincareLive();
       setStatus(restored ? 'Restored ' + restored + ' settings from the URL hash.' :
         'Ready. Press Generate and analyse to build a record.', 'info');
       return state;
